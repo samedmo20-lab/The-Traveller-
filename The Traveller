@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Traveller - Multi-Destination Trip Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .trip-type-selector {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 0.25rem;
+            margin: 1rem 0;
+        }
+        
+        .trip-type {
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .trip-type.active {
+            background: white;
+            color: var(--primary);
+        }
+        
+        /* Trip Planner */
+        .trip-planner {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .planner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .planner-header h2 {
+            color: var(--primary);
+        }
+        
+        .destinations-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .destination-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .destination-input {
+            flex: 1;
+            position: relative;
+        }
+        
+        .destination-input input, .days-input input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .days-input {
+            width: 120px;
+        }
+        
+        .remove-destination {
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .add-destination {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+        
+        /* Auto Check-in Section */
+        .checkin-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .checkin-toggle {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .id-upload {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+        
+        .id-upload.active {
+            display: block;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+        
+        /* Additional Services */
+        .services-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .service-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .service-option {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .service-option:hover {
+            border-color: var(--primary);
+        }
+        
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .service-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-right: 1rem;
+        }
+        
+        .service-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+        
+        .airline-policy {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+        }
+        
+        .service-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .service-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .service-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .service-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .service-slider {
+            background-color: var(--success);
+        }
+        
+        input:checked + .service-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Flight Results */
+        .flight-results {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .flight-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .flight-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .flight-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .airline-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+        
+        /* Price Breakdown */
+        .price-breakdown {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .price-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-top: 2px solid #e2e8f0;
+            margin-top: 0.5rem;
+        }
+        
+        .provider-policy {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-left: 0.5rem;
+        }
+        
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .footer-column a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #374151;
+            color: #94a3b8;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .destination-row {
+                flex-direction: column;
+            }
+            
+            .days-input {
+                width: 100%;
+            }
+            
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .service-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .flight-card {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-plane"></i>
+                    <span>The Traveller</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Flights</a></li>
+                        <li><a href="#">Hotels</a></li>
+                        <li><a href="#">My Trips</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline">Sign In</button>
+                    <button class="btn btn-primary">Sign Up</button>
+                </div>
+            </div>
+            
+            <div class="trip-type-selector">
+                <div class="trip-type active" data-type="single">Single Trip</div>
+                <div class="trip-type" data-type="round">Round Trip</div>
+                <div class="trip-type" data-type="multi">Multi-City</div>
+                <div class="trip-type" data-type="super">Super Round Trip</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Trip Planner -->
+        <section class="trip-planner">
+            <div class="planner-header">
+                <h2>Plan Your Journey</h2>
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure SSL Encrypted Booking</span>
+                </div>
+            </div>
+            
+            <div class="destinations-container" id="destinationsContainer">
+                <div class="destination-row">
+                    <div class="destination-input">
+                        <input type="text" placeholder="Departure City or Airport" id="departureInput">
+                    </div>
+                    <div class="destination-input">
+                        <input type="text" placeholder="Destination City or Airport" id="destinationInput">
+                    </div>
+                    <div class="days-input">
+                        <input type="number" placeholder="Days" min="1" value="3">
+                    </div>
+                    <button class="remove-destination" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="add-destination" id="addDestination">
+                <i class="fas fa-plus"></i> Add Another Destination
+            </button>
+            
+            <button class="search-btn" id="searchFlights">Search Flights & Hotels</button>
+        </section>
+
+        <!-- Auto Check-in Section -->
+        <section class="checkin-section">
+            <h2><i class="fas fa-id-card"></i> Automatic Check-in</h2>
+            <p>Enable automatic check-in for all your flights</p>
+            
+            <div class="checkin-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoCheckin">
+                    <span class="slider"></span>
+                </label>
+                <span>Enable Automatic Check-in</span>
+            </div>
+            
+            <div class="id-upload" id="idUpload">
+                <p>To enable automatic check-in, please upload a photo of your ID or passport</p>
+                
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #64748b; margin-bottom: 1rem;"></i>
+                    <p>Click to upload or drag and drop your ID/Passport</p>
+                    <p style="font-size: 0.8rem; color: #64748b;">Supported formats: JPG, PNG, PDF (Max 5MB)</p>
+                </div>
+                
+                <input type="file" id="idFile" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
+                
+                <div class="security-badge">
+                    <i class="fas fa-lock"></i>
+                    <span>Your documents are encrypted and stored securely</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flight Results -->
+        <section class="flight-results" id="flightResults" style="display: none;">
+            <h2>Available Flights</h2>
+            <p>Prices shown are directly from airlines with our service fee added</p>
+            
+            <div class="flight-card">
+                <div style="display: flex; align-items: center;">
+                    <div class="airline-logo">BA</div>
+                    <div class="flight-info">
+                        <h3>British Airways</h3>
+                        <p>LHR → JFK • 7h 15m • Direct</p>
+                        <div class="airline-policy">Luggage: 1x23kg included • Check-in: 24h before</div>
+                    </div>
+                </div>
+                <div class="flight-price">$587</div>
+            </div>
+            
+            <div class="flight-card">
+                <div style="display: flex; align-items: center;">
+                    <div class="airline-logo">AF</div>
+                    <div class="flight-info">
+                        <h3>Air France</h3>
+                        <p>CDG → JFK • 8h 05m • Direct</p>
+                        <div class="airline-policy">Luggage: 1x23kg included • Check-in: 30h before</div>
+                    </div>
+                </div>
+                <div class="flight-price">$612</div>
+            </div>
+            
+            <div class="flight-card">
+                <div style="display: flex; align-items: center;">
+                    <div class="airline-logo">UA</div>
+                    <div class="flight-info">
+                        <h3>United Airlines</h3>
+                        <p>LHR → JFK • 7h 30m • Direct</p>
+                        <div class="airline-policy">Luggage: 1x23kg included • Check-in: 24h before</div>
+                    </div>
+                </div>
+                <div class="flight-price">$554</div>
+            </div>
+        </section>
+
+        <!-- Additional Services -->
+        <section class="services-section">
+            <h2><i class="fas fa-plus-circle"></i> Additional Services</h2>
+            <p>Prices are set by each airline/hotel and vary by provider</p>
+            
+            <div class="service-options">
+                <div class="service-option">
+                    <div class="service-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="service-icon"><i class="fas fa-suitcase"></i></div>
+                            <div>
+                                <h3>Extra Luggage</h3>
+                                <p>Additional baggage allowance</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="service-price" id="luggagePrice">$25-60</div>
+                            <div class="airline-policy">Price varies by airline</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Add to booking</span>
+                        <label class="service-toggle">
+                            <input type="checkbox" class="service-checkbox" data-service="luggage">
+                            <span class="service-slider"></span>
+                        </label>
+                    </div>
+                    <div class="airline-policy" id="luggagePolicy">
+                        British Airways: $35 for 10kg • Air France: $40 for 10kg • United: $25 for 10kg
+                    </div>
+                </div>
+                
+                <div class="service-option">
+                    <div class="service-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="service-icon"><i class="fas fa-utensils"></i></div>
+                            <div>
+                                <h3>In-Flight Meal</h3>
+                                <p>Pre-book your meal</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="service-price" id="mealPrice">$12-25</div>
+                            <div class="airline-policy">Price varies by airline</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Add to booking</span>
+                        <label class="service-toggle">
+                            <input type="checkbox" class="service-checkbox" data-service="meal">
+                            <span class="service-slider"></span>
+                        </label>
+                    </div>
+                    <div class="airline-policy" id="mealPolicy">
+                        British Airways: $18 • Air France: $22 • United: $15
+                    </div>
+                </div>
+                
+                <div class="service-option">
+                    <div class="service-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="service-icon"><i class="fas fa-couch"></i></div>
+                            <div>
+                                <h3>Seat Selection</h3>
+                                <p>Choose your preferred seat</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="service-price" id="seatPrice">$10-50</div>
+                            <div class="airline-policy">Price varies by airline & seat type</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Add to booking</span>
+                        <label class="service-toggle">
+                            <input type="checkbox" class="service-checkbox" data-service="seat">
+                            <span class="service-slider"></span>
+                        </label>
+                    </div>
+                    <div class="airline-policy" id="seatPolicy">
+                        British Airways: $15-45 • Air France: $20-50 • United: $10-40
+                    </div>
+                </div>
+                
+                <div class="service-option">
+                    <div class="service-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="service-icon"><i class="fas fa-wifi"></i></div>
+                            <div>
+                                <h3>Wi-Fi Access</h3>
+                                <p>Stay connected during your flight</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="service-price" id="wifiPrice">$8-20</div>
+                            <div class="airline-policy">Price varies by airline & duration</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Add to booking</span>
+                        <label class="service-toggle">
+                            <input type="checkbox" class="service-checkbox" data-service="wifi">
+                            <span class="service-slider"></span>
+                        </label>
+                    </div>
+                    <div class="airline-policy" id="wifiPolicy">
+                        British Airways: $15 • Air France: $18 • United: $12
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Price Breakdown -->
+        <section class="price-breakdown" id="priceBreakdown">
+            <h2>Price Breakdown</h2>
+            <p>Transparent pricing with airline-specific costs</p>
+            
+            <div class="price-item">
+                <span>Flight (British Airways)</span>
+                <span>$550.00</span>
+            </div>
+            <div class="price-item">
+                <span>Hotel (Grand Plaza)</span>
+                <span>$240.00</span>
+            </div>
+            <div class="price-item">
+                <span>Extra Luggage (BA: 10kg)<span class="provider-policy">Airline Policy</span></span>
+                <span id="luggageBreakdown">$35.00</span>
+            </div>
+            <div class="price-item">
+                <span>In-Flight Meal (BA)<span class="provider-policy">Airline Policy</span></span>
+                <span id="mealBreakdown">$18.00</span>
+            </div>
+            <div class="price-item">
+                <span>Seat Selection (BA)<span class="provider-policy">Airline Policy</span></span>
+                <span id="seatBreakdown">$25.00</span>
+            </div>
+            <div class="price-item">
+                <span>Wi-Fi Access (BA)<span class="provider-policy">Airline Policy</span></span>
+                <span id="wifiBreakdown">$15.00</span>
+            </div>
+            <div class="price-item">
+                <span>Virtual SIM Card</span>
+                <span>£5.00</span>
+            </div>
+            <div class="price-item">
+                <span>Service Fee (10%)</span>
+                <span id="serviceFee">$79.00</span>
+            </div>
+            <div class="price-item">
+                <span>Taxes & Charges</span>
+                <span id="taxes">$45.00</span>
+            </div>
+            <div class="price-total">
+                <span>Total</span>
+                <span id="totalPrice">$1,012.00</span>
+            </div>
+            
+            <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--gray);">
+                <p><i class="fas fa-info-circle"></i> All prices are set by the service providers (airlines, hotels)</p>
+                <p><i class="fas fa-handshake"></i> We earn commissions from partners, not from marking up your prices</p>
+                <p><i class="fas fa-check-circle"></i> Automatic check-in will be performed 24 hours before each flight</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>The Traveller</h3>
+                    <p>Your trusted partner for multi-destination travel planning. We make complex itineraries simple and affordable.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Flights</a></li>
+                        <li><a href="#">Hotels</a></li>
+                        <li><a href="#">My Trips</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="#">Cancellation Policy</a></li>
+                        <li><a href="#">Travel Advisory</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> support@thetraveller.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Travel Street, Suite 100<br>New York, NY 10001</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 The Traveller. All rights reserved. | <a href="#" style="color: #94a3b8;">Privacy Policy</a> | <a href="#" style="color: #94a3b8;">Terms of Service</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Airline-specific pricing data
+        const airlinePricing = {
+            'British Airways': {
+                basePrice: 550,
+                luggage: 35,
+                meal: 18,
+                seat: { standard: 15, extraLegroom: 25, premium: 45 },
+                wifi: 15,
+                checkinTime: 24 // hours before flight
+            },
+            'Air France': {
+                basePrice: 580,
+                luggage: 40,
+                meal: 22,
+                seat: { standard: 20, extraLegroom: 30, premium: 50 },
+                wifi: 18,
+                checkinTime: 30
+            },
+            'United Airlines': {
+                basePrice: 520,
+                luggage: 25,
+                meal: 15,
+                seat: { standard: 10, extraLegroom: 20, premium: 40 },
+                wifi: 12,
+                checkinTime: 24
+            }
+        };
+
+        // DOM Elements
+        const tripTypes = document.querySelectorAll('.trip-type');
+        const destinationsContainer = document.getElementById('destinationsContainer');
+        const addDestinationBtn = document.getElementById('addDestination');
+        const searchFlightsBtn = document.getElementById('searchFlights');
+        const flightResults = document.getElementById('flightResults');
+        const autoCheckin = document.getElementById('autoCheckin');
+        const idUpload = document.getElementById('idUpload');
+        const uploadArea = document.getElementById('uploadArea');
+        const idFile = document.getElementById('idFile');
+        const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
+        const luggageBreakdown = document.getElementById('luggageBreakdown');
+        const mealBreakdown = document.getElementById('mealBreakdown');
+        const seatBreakdown = document.getElementById('seatBreakdown');
+        const wifiBreakdown = document.getElementById('wifiBreakdown');
+        const serviceFee = document.getElementById('serviceFee');
+        const totalPrice = document.getElementById('totalPrice');
+
+        // Currently selected airline
+        let selectedAirline = 'British Airways';
+
+        // Trip type selection
+        tripTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                tripTypes.forEach(t => t.classList.remove('active'));
+                type.classList.add('active');
+                
+                // Handle different trip types
+                const tripType = type.dataset.type;
+                handleTripTypeChange(tripType);
+            });
+        });
+
+        // Handle trip type changes
+        function handleTripTypeChange(type) {
+            const rows = destinationsContainer.querySelectorAll('.destination-row');
+            
+            if (type === 'single') {
+                // Single trip - only one destination
+                if (rows.length > 1) {
+                    for (let i = 1; i < rows.length; i++) {
+                        rows[i].remove();
+                    }
+                }
+            } else if (type === 'round') {
+                // Round trip - one destination, return to origin
+                if (rows.length > 1) {
+                    for (let i = 1; i < rows.length; i++) {
+                        rows[i].remove();
+                    }
+                }
+            } else if (type === 'super') {
+                // Super round trip - multiple destinations, return to origin
+                // Ensure we have at least 2 destinations
+                if (rows.length < 2) {
+                    addDestination();
+                }
+            }
+            // Multi-city - any number of destinations (no changes needed)
+            
+            updateRemoveButtons();
+        }
+
+        // Add destination
+        addDestinationBtn.addEventListener('click', addDestination);
+
+        function addDestination() {
+            const destinationRows = destinationsContainer.querySelectorAll('.destination-row');
+            if (destinationRows.length >= 10) {
+                alert('Maximum of 10 destinations allowed');
+                return;
+            }
+            
+            const newRow = document.createElement('div');
+            newRow.className = 'destination-row';
+            newRow.innerHTML = `
+                <div class="destination-input">
+                    <input type="text" placeholder="Destination City or Airport">
+                </div>
+                <div class="days-input">
+                    <input type="number" placeholder="Days" min="1" value="3">
+                </div>
+                <button class="remove-destination">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            destinationsContainer.appendChild(newRow);
+            updateRemoveButtons();
+        }
+
+        // Update remove buttons visibility
+        function updateRemoveButtons() {
+            const removeButtons = destinationsContainer.querySelectorAll('.remove-destination');
+            const destinationRows = destinationsContainer.querySelectorAll('.destination-row');
+            
+            if (destinationRows.length > 1) {
+                removeButtons.forEach(button => button.style.display = 'flex');
+            } else {
+                removeButtons.forEach(button => button.style.display = 'none');
+            }
+        }
+
+        // Remove destination row
+        destinationsContainer.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-destination')) {
+                const destinationRows = destinationsContainer.querySelectorAll('.destination-row');
+                if (destinationRows.length > 1) {
+                    e.target.closest('.destination-row').remove();
+                    updateRemoveButtons();
+                }
+            }
+        });
+
+        // Auto check-in toggle
+        autoCheckin.addEventListener('change', function() {
+            if (this.checked) {
+                idUpload.classList.add('active');
+            } else {
+                idUpload.classList.remove('active');
+            }
+        });
+
+        // ID upload functionality
+        uploadArea.addEventListener('click', function() {
+            idFile.click();
+        });
+
+        idFile.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                const fileName = e.target.files[0].name;
+                uploadArea.innerHTML = `
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: #10b981; margin-bottom: 1rem;"></i>
+                    <p>File uploaded: ${fileName}</p>
+                    <p style="font-size: 0.8rem; color: #10b981;">Your ID has been securely uploaded</p>
+                `;
+            }
+        });
+
+        // Search flights
+        searchFlightsBtn.addEventListener('click', function() {
+            flightResults.style.display = 'block';
+            // Scroll to results
+            flightResults.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Service selection and price calculation
+        serviceCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updatePrices);
+        });
+
+        // Update prices based on selected services and airline
+        function updatePrices() {
+            const airline = airlinePricing[selectedAirline];
+            let additionalCosts = 0;
+            
+            // Reset all breakdowns
+            luggageBreakdown.textContent = '$0.00';
+            mealBreakdown.textContent = '$0.00';
+            seatBreakdown.textContent = '$0.00';
+            wifiBreakdown.textContent = '$
